@@ -1,22 +1,22 @@
-import pygame
+import pygame 
 from screens.main_menu import MainMenu
 from screens.game import Game
 pygame.init()
 
 SCREEN = pygame.display.set_mode(
-    (1920, 1080), pygame.FULLSCREEN
+    (1800, 1500)
 )
 
 pygame.display.set_caption("Chess")
-state = "Menu"
+state = "Game"
 FPS = 144
+clock = pygame.time.Clock()
 
 running = True
 
 main_menu = MainMenu (
     pygame,
-    SCREEN,
-    state
+    SCREEN
     
 )
 game = Game (
@@ -32,5 +32,7 @@ while running:
             state = main_menu.create_menu(event)
         if state == "Game":
             game.create_game()
+    pygame.display.update()
+    clock.tick(FPS)
 pygame.quit()
 

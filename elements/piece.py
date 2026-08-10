@@ -6,6 +6,6 @@ class Piece:
         self.positionY = positionY
         self.square = square
         self.move_pattern = move_pattern
-        self.image = f"../images/{self.color}/{self.type}"
+        self.image = f"images/pieces/{self.color}/{self.type}.png"
     
         
