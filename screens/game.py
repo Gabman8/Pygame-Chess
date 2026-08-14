@@ -17,8 +17,8 @@ class Game:
                 type = square.default_piece
                 if type != "Empty":
                      #  to print the pieces in the middle of the square we divide the coordinates by 2
-                    positionX = square.positionX / 2
-                    positionY = square.positionY / 2
+                    positionX = square.positionX 
+                    positionY = square.positionY 
                     squareNam = square.squareName
                     color = self.assign_piece_color(pieces)
                     piece = Piece(
@@ -47,8 +47,8 @@ class Game:
         if image is None:
             return None
         if isinstance(image, str):
-            finalImage = self.pygame.image.load(image).convert()
-        return self.pygame.transform.scale(finalImage, (board.square_size / 2, board.square_size / 1.5 ) )
+            finalImage = self.pygame.image.load(image)
+        return self.pygame.transform.scale(finalImage, (board.square_size / 2, board.square_size / 2 ) )
 
 
 

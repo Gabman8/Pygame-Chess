@@ -1,4 +1,5 @@
 from elements.square import Square
+import json
 
 BOARD_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"]
 PIECES_ORDER = ["rook", "knight", "bishop", "queen", "king", "bishop", "knight","rook"]
@@ -7,40 +8,58 @@ class Board:
        self.pygame = pygame
        self.background_image = image
        self.screen = screen
-       self.screen_size = 0
-       self.board_size = 0
-       self.square_size = 0
+       self.screen_size = (0,0)
+       self.board_size = (0,0)
+       self.square_size = (0,0)
        self.squares = []
        self.pieces = []
 
     def draw_board(self):
         self.screen_size = self.screen.get_size()
         self.screen.blit(self.prepare_image(), (0, 0))
-        self.board_size = self.screen.get_size()
-        self.square_size =  min(self.screen.get_size()) // 8
-        rows, cols = (8, 8) # we use 7 because 0 count in programming, so in reality we have the 64 squares
-        # squares = [[0]*cols]*rows may be useful in the future
+        self.board_size = self.background_image.get_size()
+        self.square_size =  min(self.board_size) // 8
+        rows, cols = (8, 8) #A chess board is 8x8 = 64 squares
+   
         for x in range(rows): # numbers
             for y in range(cols):  # letters
                 number = x + 1
-                positionX = y * self.square_size
-                positionY = x * self.square_size
                 letter = BOARD_LETTERS[y]
+                incrementX, incrementY = self.calculate_borders(x,y,rows,cols)
+                positionX = y * self.square_size + incrementX 
+                positionY = x * self.square_size + incrementY
                 name = letter + str(number) 
                 square = Square (name,positionX,positionY, False)
                 self.assign_default_squares(square,number,y)
-                self.squares.append(square)
+                self.squares.append(square) 
 
     def assign_default_squares(self,square, number, y):
-        if number == 1 or number == 7:
+        if number == 1 or number == 8:
             square.default_piece = PIECES_ORDER[y]
-        elif number == 2 or number == 6:
+        elif number == 2 or number == 7:
             square.default_piece = "pawn"
-
+    def calculate_borders(self, x, y,rows,cols):
+        #If we get squares in the border we should overcome the invisible border to print the pieces on the board
+        addX,addY = 0,0
+        if (x-1 not in range(rows)): # First row
+            addY = 225
+            if y-1 not in range(cols): # First row and first col
+                addX = 240
+            elif y+1 not in range(cols): # First row and last col
+                addX = -165
+        if (x+1 not in range(rows)): # Last row
+            addY = -260
+            if y-1 not in range(cols): # Last row row and first col
+                addX = 240
+            elif y+1 not in range(cols): # Last row row and last col
+                addX = -165
+        return addX, addY
+    
     def prepare_image(self):
         if self.background_image is None:
             return None
         if isinstance(self.background_image, str):
             self.background_image = self.pygame.image.load(self.background_image).convert()
-        return self.pygame.transform.scale(self.background_image, self.screen.get_size())
+            self.background_image = self.pygame.transform.scale(self.background_image, self.screen.get_size())
+        return self.background_image
 
