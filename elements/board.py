@@ -19,6 +19,7 @@ class Board:
         self.screen.blit(self.prepare_image(), (0, 0))
         self.board_size = self.background_image.get_size()
         self.square_size =  min(self.board_size) // 8
+        print ('SCREEN SIZE ', str(self.screen_size), ' BOARD SIZE ' , str(self.board_size))
         rows, cols = (8, 8) #A chess board is 8x8 = 64 squares
    
         for x in range(rows): # numbers
@@ -42,24 +43,30 @@ class Board:
         #If we get squares in the border we should overcome the invisible border to print the pieces on the board
         addX,addY = 0,0
         if (x-1 not in range(rows)): # First row
-            addY = 225
+            addY = self.square_size * 0.5
             if y-1 not in range(cols): # First row and first col
-                addX = 240
+                addX = self.square_size * 0.55
             elif y+1 not in range(cols): # First row and last col
-                addX = -165
+                quantity =self.square_size * 0.35
+                addX = -quantity
         if (x+1 not in range(rows)): # Last row
-            addY = -260
+            quantity =self.square_size * 0.56
+            addY = -quantity
             if y-1 not in range(cols): # Last row row and first col
-                addX = 240
+                addX = self.square_size * 0.54
             elif y+1 not in range(cols): # Last row row and last col
-                addX = -165
+                quantity =self.square_size * 0.35
+                addX = -quantity
         return addX, addY
     
     def prepare_image(self):
         if self.background_image is None:
             return None
         if isinstance(self.background_image, str):
-            self.background_image = self.pygame.image.load(self.background_image).convert()
-            self.background_image = self.pygame.transform.scale(self.background_image, self.screen.get_size())
+            try:
+                self.background_image = self.pygame.image.load(self.background_image).convert()
+                self.background_image = self.pygame.transform.scale(self.background_image, self.screen.get_size())
+            except Exception as e:
+                print("❌ PROBLEM:", e)
         return self.background_image
 
