@@ -4,7 +4,7 @@ from screens.game import Game
 pygame.init()
 
 SCREEN = pygame.display.set_mode(
-    (1000, 1000)
+    (1200, 1200)
 )
 
 pygame.display.set_caption("Chess")
