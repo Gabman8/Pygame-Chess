@@ -48,7 +48,7 @@ class Game:
             return None
         if isinstance(image, str):
             finalImage = self.pygame.image.load(image)
-        return self.pygame.transform.scale(finalImage, (board.square_size / 1.5, board.square_size / 1.5 ) )
+        return self.pygame.transform.scale(finalImage, (board.square_size_x / 1.5, board.square_size_y / 1.5 ) )
 
 
 
