@@ -1,38 +1,31 @@
-import pygame 
-from screens.main_menu import MainMenu
+import pygame
 from screens.game import Game
+
+
 pygame.init()
 
-SCREEN = pygame.display.set_mode(
-    (1200, 1200)
-)
-
+# Start at 90% of the active display, with a practical minimum for small
+# screens. The resizable window can then be moved between displays freely.
+display_info = pygame.display.Info()
+screen_width = max(800, round(display_info.current_w * 0.9))
+screen_height = max(600, round(display_info.current_h * 0.9))
+screen = pygame.display.set_mode((screen_width, screen_height), pygame.RESIZABLE)
 pygame.display.set_caption("Chess")
-state = "Game"
-FPS = 144
+
+game = Game(pygame, screen)
 clock = pygame.time.Clock()
-
 running = True
-
-main_menu = MainMenu (
-    pygame,
-    SCREEN
-    
-)
-game = Game (
-    pygame,
-    SCREEN
-)
 
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        if state == "Menu":
-            state = main_menu.create_menu(event)
-        if state == "Game":
-            game.create_game()
-    pygame.display.update()
-    clock.tick(FPS)
-pygame.quit()
+        elif event.type == pygame.VIDEORESIZE:
+            screen = pygame.display.set_mode(event.size, pygame.RESIZABLE)
+            game.set_screen(screen)
 
+    game.create_game()
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()

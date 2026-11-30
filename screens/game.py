@@ -1,67 +1,54 @@
 from elements.board import Board
 from elements.piece import Piece
-from elements.square import Square
 
-NUMBER_OF_PIECES = 16 #Number of pieces per color
+
 class Game:
-    def __init__(self, pygame,screen):
+    def __init__(self, pygame, screen):
         self.pygame = pygame
         self.screen = screen
+        self.board = Board(pygame, "images/chess_board.png", screen)
+        self.pieces = self._make_pieces()
+        self._source_images = {}
+        self._scaled_images = {}
+        for piece in self.pieces:
+            if piece.image not in self._source_images:
+                source = pygame.image.load(piece.image).convert_alpha()
+                visible_bounds = source.get_bounding_rect(min_alpha=1)
+                self._source_images[piece.image] = source.subsurface(visible_bounds).copy()
+
+    def _make_pieces(self):
+        pieces = []
+        order = ["rook", "knight", "bishop", "queen", "king", "bishop", "knight", "rook"]
+        for color, back_rank, pawn_rank in (("black", 0, 1), ("white", 7, 6)):
+            for col, piece_type in enumerate(order):
+                pieces.append(Piece(color, piece_type, "", col, back_rank, "Forward"))
+            for col in range(8):
+                pieces.append(Piece(color, "pawn", "", col, pawn_rank, "Forward"))
+        return pieces
+
+    def set_screen(self, screen):
+        self.screen = screen
+        self.board.screen = screen
+
     def create_game(self):
-        board_image = 'images/chess_board.png'
-        board = Board(self.pygame,board_image,self.screen )
-        board.draw_board()
-        if board.squares:
-            pieces = []
-            for square in board.squares: # loop to print the pieces in each square
-                type = square.default_piece
-                if type != "Empty":
-                     #  to print the pieces in the middle of the square we divide the coordinates by 2
-                    positionX = square.positionX 
-                    positionY = square.positionY 
-                    squareNam = square.squareName
-                    color = self.assign_piece_color(pieces)
-                    piece = Piece(
-                        color, 
-                        type,
-                        squareNam,
-                        positionX,
-                        positionY,
-                        "Forward"
-                    )
-                self.print_piece(board,piece)
-                pieces.append(piece)
-            board.pieces = pieces
+        self.board.draw_board()
+        for piece in self.pieces:
+            self.print_piece(piece)
 
-    def assign_piece_color(self,pieces):
-        white_pieces = 0
-        if len(pieces) > 0:
-            for piece in pieces:
-                if piece.color == "white":
-                    white_pieces +=1    
-        return "black" if white_pieces >= NUMBER_OF_PIECES else "white"  
-    def print_piece(self,board,piece):
-        image= self.prepare_image(board, piece.image)
-        self.screen.blit(image, (piece.positionX, piece.positionY ))
-    def prepare_image(self,board,image):
+    def print_piece(self, piece):
+        cache_key = (piece.image, self.board.piece_size)
+        image = self._scaled_images.get(cache_key)
         if image is None:
-            return None
-        if isinstance(image, str):
-            finalImage = self.pygame.image.load(image)
-        return self.pygame.transform.scale(finalImage, (board.square_size / 1.5, board.square_size / 1.5 ) )
-
-
-
-    
-
-
-
-                
-                
-
-            
-       
-
-
-
-        
+            source = self._source_images[piece.image]
+            source_width, source_height = source.get_size()
+            scale = self.board.piece_size / max(source_width, source_height)
+            target_size = (
+                max(1, round(source_width * scale)),
+                max(1, round(source_height * scale)),
+            )
+            image = self.pygame.transform.smoothscale(
+                source, target_size
+            )
+            self._scaled_images[cache_key] = image
+        center = self.board.square_center(piece.positionX, piece.positionY)
+        self.screen.blit(image, image.get_rect(center=center))
