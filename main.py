@@ -4,8 +4,6 @@ from screens.game import Game
 
 pygame.init()
 
-# Start at 90% of the active display, with a practical minimum for small
-# screens. The resizable window can then be moved between displays freely.
 display_info = pygame.display.Info()
 screen_width = max(800, round(display_info.current_w * 0.9))
 screen_height = max(600, round(display_info.current_h * 0.9))

@@ -1,3 +1,6 @@
+from elements.square import Square
+
+
 class Board:
     # The image has transparent padding around the wooden frame. After
     # cropping that padding, the playable grid starts just inside the frame.
@@ -17,6 +20,26 @@ class Board:
         self.piece_size = 1
         self.board_rect = pygame.Rect(0, 0, 1, 1)
         self.grid_rect = pygame.Rect(0, 0, 1, 1)
+        self.squares = []
+        self.squares_by_name = {}
+        self._create_squares()
+
+    def _create_squares(self):
+        files = "ABCDEFGH"
+        for row in range(8):
+            for col, file_name in enumerate(files):
+                name = f"{file_name}{8 - row}"
+                square = Square(name, row=row, col=col)
+                self.squares.append(square)
+                self.squares_by_name[name] = square
+
+    def get_square(self, col, row):
+        if not (0 <= col < 8 and 0 <= row < 8):
+            raise IndexError("Board coordinates must be between 0 and 7")
+        return self.squares[row * 8 + col]
+
+    def get_square_by_name(self, name):
+        return self.squares_by_name[name.upper()]
 
     def draw_board(self):
         screen_width, screen_height = self.screen.get_size()
@@ -38,6 +61,8 @@ class Board:
         self.grid_rect = self.pygame.Rect(left, top, right - left, bottom - top)
         self.square_size = self.grid_rect.width / 8
         self.piece_size = max(1, round(self.square_size * 0.78))
+        for square in self.squares:
+            square.positionX, square.positionY = self.square_center(square.col, square.row)
 
     def square_center(self, col, row):
         return (

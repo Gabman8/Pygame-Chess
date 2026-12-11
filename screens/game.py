@@ -21,9 +21,11 @@ class Game:
         order = ["rook", "knight", "bishop", "queen", "king", "bishop", "knight", "rook"]
         for color, back_rank, pawn_rank in (("black", 0, 1), ("white", 7, 6)):
             for col, piece_type in enumerate(order):
-                pieces.append(Piece(color, piece_type, "", col, back_rank, "Forward"))
+                square = self.board.get_square(col, back_rank)
+                pieces.append(Piece(color, piece_type, square, "Forward"))
             for col in range(8):
-                pieces.append(Piece(color, "pawn", "", col, pawn_rank, "Forward"))
+                square = self.board.get_square(col, pawn_rank)
+                pieces.append(Piece(color, "pawn", square, "Forward"))
         return pieces
 
     def set_screen(self, screen):
@@ -50,5 +52,9 @@ class Game:
                 source, target_size
             )
             self._scaled_images[cache_key] = image
-        center = self.board.square_center(piece.positionX, piece.positionY)
+        center = (piece.square.positionX, piece.square.positionY)
         self.screen.blit(image, image.get_rect(center=center))
+
+    def move_piece(self,piece):
+        
+        piece.move_to(futureSquare)
